@@ -1,0 +1,132 @@
+:root {
+  --k-font-body: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --k-font-mono: "Commit Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --k-marker: #f25a2e;
+  --k-on-marker: #101214;
+  --k-mark-fill: var(--k-marker);
+  --k-mark-ink: var(--k-on-marker);
+  --k-space-1: 4px;
+  --k-space-2: 8px;
+  --k-space-3: 12px;
+  --k-space-4: 16px;
+  --k-space-5: 20px;
+  --k-space-6: 24px;
+  --k-space-8: 32px;
+  --k-space-10: 40px;
+  --k-chip-radius: 4px;
+  --k-control-radius: 8px;
+  --k-card-radius: 10px;
+  --k-control: 34px;
+  --k-hit: 28px;
+  --k-rail: 224px;
+  --k-inspector: clamp(296px, 24vw, 370px);
+  --k-gutter: clamp(20px, 2.4vw, 40px);
+  --k-max: 1456px;
+  --k-label: 11px;
+  --k-code: 12px;
+  --k-small: 13px;
+  --k-body: 14px;
+  --k-heading: 18px;
+  --k-title: clamp(26px, 2.1vw, 34px);
+  --k-fast: 120ms ease-out;
+  --k-enter: 180ms cubic-bezier(.2,.8,.25,1);
+  --k-dots: radial-gradient(var(--k-line) 1px, transparent 1.5px) 0 0/15px 15px;
+}
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --k-bg: #08090b;
+  --k-rail-bg: #0d0e10;
+  --k-surface: #121417;
+  --k-raised: #191c20;
+  --k-hover: #202328;
+  --k-line: #2c2e31;
+  --k-divider: #25292e;
+  --k-control-line: #41454b;
+  --k-text: #eceef0;
+  --k-muted: #b0b1b6;
+  --k-secondary: #9aa3ac;
+  --k-code-bg: #101215;
+  --k-code-text: #eceef0;
+  --k-code-muted: #8a939c;
+  --accent: #ff7043;
+  --accent-ink: #ff7043;
+  --k-wash: #2b1b16;
+  --k-glow: rgb(242 90 46 / .11);
+  --k-add: #58c58c;
+  --k-add-bg: #14261d;
+  --k-del: #f0776d;
+  --k-del-bg: #301b1d;
+  --k-warn: #edb96d;
+  --k-warn-bg: #302619;
+  --k-info: #9dbbf4;
+  --k-info-bg: #1b2638;
+  --k-shadow: 0 18px 54px rgb(0 0 0 / .5);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --k-bg: #fafaf9;
+  --k-rail-bg: #f3f4f5;
+  --k-surface: #fff;
+  --k-raised: #f5f6f7;
+  --k-hover: #eaebec;
+  --k-line: #dededb;
+  --k-divider: #e6e8ea;
+  --k-control-line: #bec4ca;
+  --k-text: #101214;
+  --k-muted: #53565b;
+  --k-secondary: #59636d;
+  --k-code-bg: #f8f9fa;
+  --k-code-text: #101214;
+  --k-code-muted: #606973;
+  --accent: #e44818;
+  --accent-ink: #c13a10;
+  --k-wash: #ffede5;
+  --k-glow: rgb(242 90 46 / .045);
+  --k-add: #1f7349;
+  --k-add-bg: #e3f3ea;
+  --k-del: #b82c23;
+  --k-del-bg: #fce9e7;
+  --k-warn: #86520b;
+  --k-warn-bg: #fff2d9;
+  --k-info: #345b96;
+  --k-info-bg: #e9f0ff;
+  --k-shadow: 0 18px 54px rgb(16 18 20 / .16);
+}
+*, *::before, *::after { box-sizing: border-box }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100%; background: var(--k-bg); color: var(--k-text) }
+body { margin: 0; font: var(--k-body)/1.5 var(--k-font-body); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased }
+h1,h2,h3,p,pre,figure,dl,dd { margin: 0 }
+h1 { font-size: var(--k-title); line-height: 1.14; letter-spacing: -.045em; font-weight: 720 }
+h2 { font-size: var(--k-heading); line-height: 1.3; letter-spacing: -.025em; font-weight: 680 }
+h3 { font-size: 15px; line-height: 1.4; letter-spacing: -.015em; font-weight: 650 }
+code,pre,kbd,samp,.mono { font: var(--k-code)/1.55 var(--k-font-mono); font-variant-numeric: tabular-nums }
+small { font-size: var(--k-small) }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--k-marker) }
+a:hover { color: var(--accent-ink) }
+button,input,textarea,select { font: inherit; color: inherit; accent-color: var(--k-marker) }
+button,select,summary,input[type=checkbox],input[type=radio] { cursor: pointer }
+button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; padding: 5px 12px; min-height: var(--k-control); background: var(--k-raised); border: 1px solid var(--k-control-line); border-radius: var(--k-control-radius); font-size: var(--k-small); font-weight: 580; line-height: 1.3; transition: background var(--k-fast), color var(--k-fast), border-color var(--k-fast) }
+button:hover:enabled { background: var(--k-hover); border-color: var(--k-secondary) }
+button:active:enabled { transform: translateY(1px) }
+button.primary { color: var(--k-on-marker); background: var(--k-marker); border-color: transparent; font-weight: 680 }
+button.primary:hover:enabled { background: #ff8056; border-color: transparent }
+button.danger { color: var(--k-del); border-color: var(--k-del); background: transparent }
+button.danger:hover:enabled { background: var(--k-del-bg) }
+button.quiet { background: transparent; color: var(--k-muted); border-color: transparent }
+button.quiet:hover:enabled { background: var(--k-hover); color: var(--k-text); border-color: transparent }
+button.compact { min-height: var(--k-hit); padding: 4px 8px; border-radius: 6px; font-size: 12px }
+:disabled { opacity: .5; cursor: not-allowed }
+input:not([type=checkbox],[type=radio]),select,textarea { min-width: 0; min-height: var(--k-control); border-radius: var(--k-control-radius); border: 1px solid var(--k-control-line); background: var(--k-code-bg); padding: 7px 10px; font-size: var(--k-small) }
+textarea { resize: vertical; line-height: 1.55; width: 100% }
+::placeholder { color: var(--k-code-muted); opacity: 1 }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+[aria-invalid=true] { outline: 1px solid var(--k-del) }
+::selection { background: var(--k-marker); color: var(--k-on-marker) }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.overline { font: var(--k-label)/1.5 var(--k-font-mono); letter-spacing: .07em; color: var(--k-secondary); text-transform: uppercase }
+.slashes::before { content: ""; display: inline-block; width: 15px; height: 12px; margin: 0 10px 0 2px; vertical-align: -2px; transform: skewX(-22deg); background: repeating-linear-gradient(to right, var(--k-marker) 0 22%, transparent 22% 39%) }
+@media(max-width:1250px) { :root { --k-rail: 202px; --k-gutter: 20px; --k-inspector: 276px } }
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important }
+}

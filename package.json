@@ -1,0 +1,25 @@
+{
+  "name": "kerpeten-studio",
+  "version": "0.1.0",
+  "description": "Local desktop UI for Kerpeten code reviews built with Bun and native WebView.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KerpetenSH/kerpeten-studio.git"
+  },
+  "private": true,
+  "type": "module",
+  "bin": {
+    "kerpeten-studio": "src/main.ts"
+  },
+  "scripts": {
+    "start": "bun src/main.ts",
+    "dev:browser": "bun src/main.ts --browser",
+    "dev:headless": "bun src/main.ts --headless",
+    "doctor": "bun src/main.ts doctor",
+    "build": "bun scripts/build.ts",
+    "test": "bun test",
+    "check": "bun scripts/check.ts"
+  },
+  "dependencies": {}
+}
