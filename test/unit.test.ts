@@ -801,6 +801,31 @@ describe("Platform clients", () => {
     ).rejects.toThrow("is larger than 20 MB");
   });
 
+  test("sends GitLab comments as JSON", async () => {
+    const refs = { base_sha: HEAD_B, start_sha: HEAD_C, head_sha: HEAD_A };
+    const runner = new FakeRunner([
+      jsonAnswer({ id: 5 }),
+      jsonAnswer({ iid: 7, web_url: "https://gitlab.com/group/sub/app/-/merge_requests/7", diff_refs: refs }),
+      jsonAnswer([{ old_path: "a.ts", new_path: "a.ts", diff: "@@ -0,0 +1 @@\n+a" }]),
+      jsonAnswer({ notes: [{ id: 6, position: {} }] }),
+    ]);
+    const client = new GitLabClient(runner);
+    const general = await client.postGeneralComment(GITLAB_TARGET, 7, "Note");
+    const line = await client.postLineComment(GITLAB_TARGET, 7, {
+      headSha: HEAD_A,
+      file: "a.ts",
+      startLine: 1,
+      endLine: 1,
+      body: "Note",
+    });
+    const posts = runner.calls.filter((call) => call.includes("POST"));
+
+    expect([general.state, line.state]).toEqual(["posted", "posted"]);
+    expect(posts.length).toBe(2);
+
+    for (const call of posts) expect(call[call.indexOf("--header") + 1]).toBe("Content-Type: application/json");
+  });
+
   test("keeps a GitLab 100+ file count unknown", async () => {
     const runner = new FakeRunner([
       jsonAnswer({
