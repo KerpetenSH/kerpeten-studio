@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.5.0"
+      - name: Install the kerpeten CLI for the end-to-end test
+        run: bun add -g kerpeten@0.18.0
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - name: Install a display and WebKitGTK for the window test
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libgtk-3-0t64 libwebkit2gtk-4.1-0
+      - name: Run the tests with a display
+        if: runner.os == 'Linux'
+        run: xvfb-run -a bun test
+      - name: Run the tests
+        if: runner.os != 'Linux'
+        run: bun test
+      - name: Install the packed package and start its command
+        run: |
+          set -euo pipefail
+          npm pack --pack-destination "$RUNNER_TEMP"
+          version="$(jq -r .version package.json)"
+          mkdir "$RUNNER_TEMP/install"
+          cd "$RUNNER_TEMP/install"
+          echo '{}' > package.json
+          bun add "$RUNNER_TEMP/kerpeten-studio-$version.tgz"
+          test "$(./node_modules/.bin/kerpeten-studio --version)" = "$version"
+          ./node_modules/.bin/kerpeten-studio --headless --port 47931 --data-dir "$RUNNER_TEMP/data" > /dev/null &
+          studio=$!
+          trap 'kill "$studio"' EXIT
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:47931/app.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: runner.os == 'Linux'
+        with:
+          name: npm-tarball
+          path: ${{ runner.temp }}/kerpeten-studio-*.tgz
+          if-no-files-found: error
+          retention-days: 3

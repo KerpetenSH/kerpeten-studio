@@ -20,9 +20,22 @@ Local-only desktop UI for the [Kerpeten](https://github.com/KerpetenSH/kerpeten)
 - `git`
 - `kerpeten` CLI `>= 0.17.0` (automatically falls back to sibling `../kerpeten-harness/scripts/kerpeten.ts` if global `kerpeten` is older)
 - `gh` (for GitHub) and/or `glab` (for GitLab), authenticated locally
-- Linux desktop with `libgtk-3.so.0` and `libwebkit2gtk-4.1.so.0` for the native WebView window (falls back automatically to your system browser via `--browser`)
+- Linux with `libgtk-3.so.0` and `libwebkit2gtk-4.1.so.0` for the native window. Without them, and on macOS, Studio opens in your default browser.
+- macOS on Apple silicon: the `kerpeten` CLI has no package for Intel Macs
 
-## Quick Start
+## Install
+
+```bash
+bun add -g kerpeten kerpeten-studio
+
+kerpeten-studio doctor     # check the tools Studio needs
+kerpeten-studio            # open the desktop window (your browser on macOS)
+kerpeten-studio --browser  # open in your browser
+```
+
+On macOS, keep the terminal open while you use Studio and stop it with Ctrl+C.
+
+## Run from source
 
 ```bash
 git clone https://github.com/KerpetenSH/kerpeten-studio.git
@@ -55,6 +68,10 @@ bun test
 ```
 
 The end-to-end test runs a real review against a fake model, so it needs `kerpeten` 0.17.0 or newer: installed, or as a checkout in `../kerpeten-harness`.
+
+## Release
+
+Add a changeset with `bun run changeset` to a pull request that users will notice. After the merge to `master`, the `release` workflow opens or updates the pull request "chore: version packages". Merging that one publishes the new version to npm and creates the GitHub release.
 
 ## Design & Architecture Docs
 
