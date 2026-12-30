@@ -1,6 +1,6 @@
 {
   "name": "kerpeten-studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local desktop UI for Kerpeten code reviews built with Bun and native WebView.",
   "license": "MIT",
   "repository": {
