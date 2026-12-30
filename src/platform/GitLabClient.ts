@@ -18,6 +18,8 @@ const GLAB_ENV: Record<string, string | undefined> = {
   GLAB_CHECK_UPDATE: "false",
 };
 
+const JSON_FROM_STDIN: readonly string[] = ["--header", "Content-Type: application/json", "--input", "-"];
+
 const STATS_QUERY = `query($path: ID!, $cursor: String) {
   project(fullPath: $path) {
     mergeRequests(state: opened, first: 100, after: $cursor) {
@@ -358,8 +360,7 @@ export class GitLabClient implements PlatformClient {
         "--hostname",
         target.host,
         `projects/${encoded}/merge_requests/${number}/discussions`,
-        "--input",
-        "-",
+        ...JSON_FROM_STDIN,
       ],
       {
         stdin: JSON.stringify({ body: input.body, position }),
@@ -415,8 +416,7 @@ export class GitLabClient implements PlatformClient {
         "--hostname",
         target.host,
         `projects/${encoded}/merge_requests/${number}/notes`,
-        "--input",
-        "-",
+        ...JSON_FROM_STDIN,
       ],
       {
         stdin: JSON.stringify({ body }),
