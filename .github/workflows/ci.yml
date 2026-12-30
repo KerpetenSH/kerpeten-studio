@@ -25,6 +25,7 @@ jobs:
           bun-version: "1.5.0"
       - name: Install the kerpeten CLI for the end-to-end test
         run: bun add -g kerpeten@0.18.0
+      - run: bun install --frozen-lockfile
       - run: bun run check
       - name: Install a display and WebKitGTK for the window test
         if: runner.os == 'Linux'

@@ -17,6 +17,7 @@
     "bun"
   ],
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "bin": {
     "kerpeten-studio": "src/main.ts"
   },
@@ -36,7 +37,12 @@
     "doctor": "bun src/main.ts doctor",
     "build": "bun scripts/build.ts",
     "test": "bun test",
-    "check": "bun scripts/check.ts"
+    "check": "bun scripts/check.ts",
+    "changeset": "changeset",
+    "version-packages": "changeset version"
   },
-  "dependencies": {}
+  "dependencies": {},
+  "devDependencies": {
+    "@changesets/cli": "3.1.0"
+  }
 }

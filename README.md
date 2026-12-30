@@ -71,7 +71,7 @@ The end-to-end test runs a real review against a fake model, so it needs `kerpet
 
 ## Release
 
-Raise `version` in `package.json` in your pull request. After the merge to `master`, the `release` workflow tests the package on Linux and macOS, publishes it to npm and creates the GitHub release. A merge without a new version publishes nothing.
+Add a changeset with `bun run changeset` to a pull request that users will notice. After the merge to `master`, the `release` workflow opens or updates the pull request "chore: version packages". Merging that one publishes the new version to npm and creates the GitHub release.
 
 ## Design & Architecture Docs
 
