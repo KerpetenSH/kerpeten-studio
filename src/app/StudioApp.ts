@@ -1,4 +1,5 @@
 import { dirname, join, resolve } from "node:path";
+import manifest from "../../package.json";
 import { CommentPoster } from "../comments/CommentPoster.ts";
 import { ConfigValidator } from "../defaults/ConfigValidator.ts";
 import { EffectiveSetupResolver } from "../defaults/EffectiveSetupResolver.ts";
@@ -38,7 +39,7 @@ export interface StudioStartOptions {
 }
 
 export class StudioApp {
-  public static readonly VERSION = "0.1.0";
+  public static readonly VERSION: string = manifest.version;
 
   public readonly paths: DataPaths;
 

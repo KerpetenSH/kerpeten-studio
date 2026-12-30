@@ -1,0 +1,52 @@
+name: release
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: npm-tarball
+          path: ${{ runner.temp }}/tarball
+      - name: Publish a version that npm does not have
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version package.json)"
+          if npm view "kerpeten-studio@$version" version --prefer-online >/dev/null 2>&1; then
+            echo "kerpeten-studio@$version is already published"
+          else
+            npm publish "$RUNNER_TEMP/tarball/kerpeten-studio-$version.tgz" --access public
+          fi
+      - name: Create the GitHub release of a version that has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version package.json)"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "the release v$version is already there"
+          else
+            gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --generate-notes
+          fi

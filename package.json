@@ -7,10 +7,27 @@
     "type": "git",
     "url": "git+https://github.com/KerpetenSH/kerpeten-studio.git"
   },
-  "private": true,
+  "homepage": "https://github.com/KerpetenSH/kerpeten-studio#readme",
+  "bugs": "https://github.com/KerpetenSH/kerpeten-studio/issues",
+  "keywords": [
+    "kerpeten",
+    "code-review",
+    "ai",
+    "desktop",
+    "bun"
+  ],
   "type": "module",
   "bin": {
     "kerpeten-studio": "src/main.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "bun": ">=1.3"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "start": "bun src/main.ts",

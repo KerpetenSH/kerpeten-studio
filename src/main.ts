@@ -1,8 +1,20 @@
+#!/usr/bin/env bun
 import { StudioApp } from "./app/StudioApp.ts";
 import { runWindowSubprocess } from "./window/window-main.ts";
 
+const USAGE = `Usage: kerpeten-studio [doctor] [options]
+
+  doctor             check the tools Studio needs
+  --browser          open in your browser instead of a window
+  --headless         run the local server only
+  --port <port>      port of the local server
+  --data-dir <path>  folder for Studio's data
+  --version          show the version
+  --help             show this text
+`;
+
 interface CliArgs {
-  readonly command: "serve" | "doctor" | "window";
+  readonly command: "serve" | "doctor" | "window" | "help" | "version";
   readonly mode: "window" | "browser" | "headless";
   readonly port: number;
   readonly dataDir?: string;
@@ -11,6 +23,14 @@ interface CliArgs {
 function parseArgs(argv: readonly string[]): CliArgs {
   if (argv[0] === "__window") {
     return { command: "window", mode: "window", port: 0 };
+  }
+
+  if (argv.includes("--help") || argv.includes("-h")) {
+    return { command: "help", mode: "headless", port: 0 };
+  }
+
+  if (argv.includes("--version")) {
+    return { command: "version", mode: "headless", port: 0 };
   }
 
   if (argv[0] === "doctor") {
@@ -54,21 +74,23 @@ function parseArgs(argv: readonly string[]): CliArgs {
   };
 }
 
-function resolveEntryArgv(): string[] {
-  const script = process.argv[1];
-
-  if (script !== undefined && (script.endsWith(".ts") || script.endsWith(".js"))) {
-    return [process.execPath, script];
-  }
-
-  return [process.execPath];
-}
-
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
 
   if (args.command === "window") {
     runWindowSubprocess();
+  }
+
+  if (args.command === "help") {
+    process.stdout.write(USAGE);
+
+    return;
+  }
+
+  if (args.command === "version") {
+    process.stdout.write(`${StudioApp.VERSION}\n`);
+
+    return;
   }
 
   const app = new StudioApp({ port: args.port, dataDir: args.dataDir });
@@ -92,7 +114,7 @@ async function main(): Promise<void> {
     mode: args.mode,
     port: args.port,
     dataDir: args.dataDir,
-    entryArgv: resolveEntryArgv(),
+    entryArgv: [process.execPath, import.meta.path],
   });
 }
 
