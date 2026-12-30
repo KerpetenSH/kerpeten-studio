@@ -1,24 +1,35 @@
-# Kerpeten Studio
+<p align="center">
+  <img src="https://raw.githubusercontent.com/KerpetenSH/kerpeten-studio/master/.github/assets/logo.png" alt="Kerpeten logo" width="128">
+</p>
+<h1 align="center">Kerpeten Studio</h1>
+<p align="center"><b>A desktop app for <a href="https://github.com/KerpetenSH/kerpeten">Kerpeten</a>: review your open pull requests and post only the findings you agree with.</b></p>
+<p align="center">
+  <a href="https://www.npmjs.com/package/kerpeten-studio"><img alt="npm" src="https://img.shields.io/npm/v/kerpeten-studio?style=flat-square"></a>
+  <a href="https://github.com/KerpetenSH/kerpeten-studio/actions/workflows/release.yml"><img alt="ci" src="https://img.shields.io/github/actions/workflow/status/KerpetenSH/kerpeten-studio/release.yml?branch=master&style=flat-square&label=ci"></a>
+  <a href="https://github.com/KerpetenSH/kerpeten-studio/blob/master/LICENSE"><img alt="license" src="https://img.shields.io/npm/l/kerpeten-studio?style=flat-square"></a>
+</p>
 
-Local-only desktop UI for the [Kerpeten](https://github.com/KerpetenSH/kerpeten) AI code review CLI — built with **Bun**, **SQLite (`bun:sqlite`)**, **GTK3 / WebKit2GTK 4.1 (`bun:ffi`)**, and **zero npm runtime dependencies**.
+![A finished review: the findings with their code, score and priority](https://raw.githubusercontent.com/KerpetenSH/kerpeten-studio/master/.github/assets/review.png)
 
-## Features
+Studio runs on your machine, with your own `gh` and `glab` sign-ins. The docs are at [kerpeten.sh/docs/studio](https://kerpeten.sh/docs/studio/).
 
-- **Projects & `.git` Discovery**: Register workspace folders or single repositories; Studio scans `.git` entries (ignoring `node_modules`, `.worktrees`, build outputs, and symlink loops) and detects GitHub/GitLab remotes plus each repo's `.kerpeten.yml`, `REVIEW.md`, skills, and MCP servers.
-- **Active MRs / PRs**: List open GitHub PRs (`gh`) and GitLab MRs (`glab`) per project with branch, diff stats, draft status, and latest Studio dry-run badge.
-- **MR Changes View**: Filter files with `/`, step through them with `J` and `K`, and click a new line number to comment. Studio renders the selected file in batches of 240 rows. Split compares aligned lines, Unified shows patch order. Use ↑ and ↓ in the file header to jump between changes, or Focus to hide navigation (Esc exits). Mark files Viewed and hide them as you go. These flags are local to the MR head commit and never posted to the platform.
-- **Commits** shows the MR history on demand. **Since last review** compares the commit graph against the latest successful Studio run or Kerpeten summary in the discussion. After a history rewrite, an unavailable baseline disables the filter. Click a SHA to open its commit on the platform.
-- **Discussion** shows threads oldest first, followed by the comment editor. Press `C` to jump to it.
-- **On-Demand Dry-Run Reviews**: Start reviews anytime with full model attribution (reviewer provider/model/effort/profile, judge provider/model/effort, config/REVIEW.md/skills/MCP provenance). Runs always execute with `--dry-run --json` in an isolated throwaway repository — your working tree and `.git` are never modified.
-- **Finding Review & Custom Commenting**: Inspect findings with source snippets, severity, score, and live logs. Post any finding with one click (`Post as-is`), edit the generated comment, or write a completely custom comment (`Customize`).
-- **General MR Comments & Discussions**: View existing MR/PR threads and post general comments directly from Studio.
-- **Studio Global Defaults & Fallback Layer**: Configure global `.kerpeten.yml`, `REVIEW.md`, Skills (`SKILL.md`), MCP servers, and API secrets inside Studio. Whenever a project does not define them, Studio injects its defaults automatically via isolated `git replace` shadow base commits (preserving project `AGENTS.md` / `CLAUDE.md`).
+## What it does
+
+- **All your projects.** Add a folder, and Studio finds the Git repositories in it with their GitHub or GitLab remotes.
+- **Reviews on demand.** A review is always a dry run in a separate copy of the repository. It does not change your working tree and writes nothing to the pull request.
+- **You choose what is posted.** Send a finding as it is, edit it first, or write your own comment.
+- **The whole change.** Read the diff split or unified, comment on a line, mark files as viewed, and see the commits and the discussion.
+- **Defaults for every project.** Studio can hold a `.kerpeten.yml`, a `REVIEW.md`, skills and MCP servers, and uses them where a project has none.
+
+![The open pull requests of a project](https://raw.githubusercontent.com/KerpetenSH/kerpeten-studio/master/.github/assets/pull-requests.png)
+
+![The diff of a pull request, before and after](https://raw.githubusercontent.com/KerpetenSH/kerpeten-studio/master/.github/assets/changes.png)
 
 ## Requirements
 
 - [Bun](https://bun.sh) `>= 1.3`
 - `git`
-- `kerpeten` CLI `>= 0.17.0` (automatically falls back to sibling `../kerpeten-harness/scripts/kerpeten.ts` if global `kerpeten` is older)
+- `kerpeten` CLI `>= 0.17.0`
 - `gh` (for GitHub) and/or `glab` (for GitLab), authenticated locally
 - Linux with `libgtk-3.so.0` and `libwebkit2gtk-4.1.so.0` for the native window. Without them, and on macOS, Studio opens in your default browser.
 - macOS on Apple silicon: the `kerpeten` CLI has no package for Intel Macs
@@ -54,18 +65,15 @@ bun run dev:browser
 bun src/main.ts --headless
 ```
 
-## Development & Verification
+## Development
 
 ```bash
-# Bundle frontend assets into dist/ui/
-bun run build
-
-# Verify zero runtime dependencies and code hygiene
-bun run check
-
-# Run unit, security, WebView, and end-to-end Kerpeten 0.17.0 tests
+bun run build   # bundle the interface into dist/ui/
+bun run check   # no runtime dependencies, no code comments
 bun test
 ```
+
+Studio is written in TypeScript for Bun, with `bun:sqlite` for its data and GTK 3 and WebKitGTK through `bun:ffi` for the window. It has no npm runtime dependencies.
 
 The end-to-end test runs a real review against a fake model, so it needs `kerpeten` 0.17.0 or newer: installed, or as a checkout in `../kerpeten-harness`.
 
@@ -73,11 +81,11 @@ The end-to-end test runs a real review against a fake model, so it needs `kerpet
 
 Add a changeset with `bun run changeset` to a pull request that users will notice. After the merge to `master`, the `release` workflow opens or updates the pull request "chore: version packages". Merging that one publishes the new version to npm and creates the GitHub release.
 
-## Design & Architecture Docs
+## Design
 
-- UI/UX design & interactive prototype (by Astra): [`design/DESIGN.md`](./design/DESIGN.md), [`design/studio-tokens.css`](./design/studio-tokens.css), [`design/mockup.html`](./design/mockup.html)
-- Technical architecture & implementation plan (by Opus 5.6): [`docs/PLAN.md`](./docs/PLAN.md)
+- Interface: [`design/DESIGN.md`](https://github.com/KerpetenSH/kerpeten-studio/blob/master/design/DESIGN.md) and [`design/mockup.html`](https://github.com/KerpetenSH/kerpeten-studio/blob/master/design/mockup.html)
+- Architecture: [`docs/PLAN.md`](https://github.com/KerpetenSH/kerpeten-studio/blob/master/docs/PLAN.md)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/KerpetenSH/kerpeten-studio/blob/master/LICENSE)
